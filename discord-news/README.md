@@ -32,7 +32,7 @@ Data tables: `discord_posts` (`8QMkYSu2fL5Yx6tw`: every draft and what happened 
 `discord_sources` (`QtCltzPRlNTzYGXr`: gaming/industry RSS, `active` on/off). Reads `stories` (`QSazNbs9LfUBFQKc`)
 of the Telegram news bot, never writes it. The Telegram bot (`TryllAuto Bot`) is not changed.
 
-Code of the Code nodes: `src/` (same text as in n8n).
+Code of the Code nodes: `src/` (same text as in n8n). Full workflow definitions (n8n Workflow SDK, can be re-created with `create_workflow_from_code`): `workflows/`.
 
 ## Discord
 
@@ -41,7 +41,7 @@ Code of the Code nodes: `src/` (same text as in n8n).
 - Real channel: **#industry-news** `1407047528725086208`.
 - App / bot: **Tryll News**, application ID `1578017990069452871`. Interactions Endpoint URL =
   `https://tryllenginemain.app.n8n.cloud/webhook/discord-news-interactions`.
-- n8n credential for the bot: Header Auth, `Authorization: Bot <token>` (token lives only in n8n).
+- n8n credential for the bot: **Discord Bot (Tryll News)** `PBCHqYpukwKvjOqu`, Header Auth `Authorization: Bot <token>` (token lives only in n8n).
 
 ## Go live (after testing)
 
@@ -53,3 +53,7 @@ Drafts keep coming to #industry-news-test; only the published copy goes to #indu
 
 Add a row to `discord_sources` (`name`, `feed_url`, `kind` = gaming / industry, `active` = true).
 AI news comes from the Telegram bot's `news_sources` / `stories`.
+
+## Status
+
+- 2026-12-03: tested end to end in #industry-news-test (draft → Publish → clean post, row marked `published`). Drafts workflow published: drafts arrive every day at 11:00 Rome, weekly roundup on Friday 15:00.
