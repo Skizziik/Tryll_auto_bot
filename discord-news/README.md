@@ -12,9 +12,11 @@ Daily 11:00 / Fri 15:00 (Rome)
   discord_sources (gaming + industry RSS)        ─┴─► Claude Sonnet 5.5 picks ONE item (or none),
                                                       writes the post in template 1-5 (6 = weekly roundup)
   ─► format check (code) + article image (og:image)
-  ─► draft card with Publish / Another one / Skip in #industry-news-test
-  ─► Publish: bot posts the clean card to TARGET_CHANNEL, draft deleted
-     Skip: draft deleted · Another one: draft deleted + a new draft is made
+  ─► draft card with Publish / More news / Delete in #industry-news-test
+  ─► Publish: test channel = the draft itself turns into the clean post;
+              live = card posted to #industry-news, draft becomes "Published to #industry-news by X"
+     More news: one more draft now (current draft stays)
+     Delete: draft deleted, this news is never suggested again (status 'deleted')
   /news (slash command): make a draft right now
 ```
 
@@ -68,3 +70,4 @@ AI news comes from the Telegram bot's `news_sources` / `stories`.
 - 2026-12-03: tested end to end in #industry-news-test (draft → Publish → clean post, row marked `published`). Drafts workflow published: drafts arrive every day at 11:00 Rome, weekly roundup on Friday 15:00.
 - 2026-12-03 (v2): card with image, games-first selection, 4 more gaming feeds (Eurogamer, IGN, The Verge, 80.lv), Publish / Another one / Skip with draft cleanup, `/news` command.
 - 2026-12-03 (v2.1): buttons open to everyone, silent drafts, article date on the card.
+- 2026-12-03 (v2.2): buttons Publish / More news / Delete (clearer; Publish no longer duplicates in the test channel).

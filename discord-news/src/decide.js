@@ -1,20 +1,23 @@
 // n8n Code node "Decide" (workflow "Discord News · Buttons").
-// Draft buttons (Publish / Another one / Skip) and the /news command. Anyone who sees #industry-news-test may use them.
-// Drafts live in #industry-news-test. Published card goes to TARGET_CHANNEL.
-// Now: #industry-news-test. Go live: TARGET_CHANNEL = '1407047528725086208' (#industry-news).
+// Draft buttons and the /news command (anyone who sees #industry-news-test may use them):
+//   Publish   - the news goes out (in the test channel the draft itself turns into the final post)
+//   More news - make one more draft now; the current draft stays
+//   Delete    - delete the draft; this news is never suggested again
+// TARGET_CHANNEL now = #industry-news-test. Go live: '1407047528725086208' (#industry-news).
 const TARGET_CHANNEL = '1578016567084716293';
 const j = $input.first().json;
 const eph = (text) => ({ type: 4, data: { flags: 64, content: text } });
 if (j.type === 2) {
   if (j.command !== 'news') return [{ json: { action: 'ignore', response: eph('Unknown command.') } }];
-  return [{ json: { action: 'command', response: eph('Making a news draft. It will show up in #industry-news-test in about a minute.') } }];
+  return [{ json: { action: 'more', response: eph('Looking for news. A draft will show up here in about a minute.') } }];
 }
-const [ns, action, draftId] = String(j.custom_id).split(':');
-if (ns !== 'dn' || !draftId || !['pub', 'skip', 'next'].includes(action)) return [{ json: { action: 'ignore', response: eph('Unknown button.') } }];
+let [ns, action, draftId] = String(j.custom_id).split(':');
+action = { skip: 'del', next: 'more' }[action] || action; // buttons of older drafts
+if (ns !== 'dn' || !draftId || !['pub', 'del', 'more'].includes(action)) return [{ json: { action: 'ignore', response: eph('Unknown button.') } }];
 return [{ json: {
   action,
   draft_id: draftId,
   target: TARGET_CHANNEL,
   who: j.user,
-  response: { type: 6 }, // acknowledge; the draft copies are deleted right after
+  response: action === 'more' ? eph('Looking for more news. A new draft will show up here in about a minute.') : { type: 6 },
 } }];

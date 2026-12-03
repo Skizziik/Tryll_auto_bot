@@ -1,6 +1,6 @@
 // n8n Code node "Check Post" (workflow "Discord News · Drafts").
 // Reads Claude's answer, checks the post against David's format rules, pulls the article image
-// and builds two Discord messages (Components V2): the final card and the draft (with Publish / Another one / Skip) for #industry-news-test.
+// and builds two Discord messages (Components V2): the final card and the draft (with Publish / More news / Delete) for #industry-news-test.
 const ctx = $('Collect Candidates').first().json;
 const resp = $input.first().json;
 const txt = (resp.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
@@ -99,8 +99,8 @@ const draft_payload = {
     card,
     { type: 1, components: [
       { type: 2, style: 3, label: 'Publish', custom_id: 'dn:pub:' + draft_id },
-      { type: 2, style: 1, label: 'Another one', custom_id: 'dn:next:' + draft_id },
-      { type: 2, style: 4, label: 'Skip', custom_id: 'dn:skip:' + draft_id },
+      { type: 2, style: 1, label: 'More news', custom_id: 'dn:more:' + draft_id },
+      { type: 2, style: 4, label: 'Delete', custom_id: 'dn:del:' + draft_id },
     ] },
   ],
 };
