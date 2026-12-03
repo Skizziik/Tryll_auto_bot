@@ -83,3 +83,4 @@ Discord feeds now (21, incl. The Verge AI and Ars Technica AI): RPS, PC Gamer, G
 - 2026-12-03 (v2.3): More news cooldown, no-news message, 72 h + variety rule, 6 more feeds, key art from embedded X posts.
 - 2026-12-03 (v2.4): two drafts a day (11:00, 18:00), weekly roundup off, AI/gaming mix, cooldown 30 s, +2 AI feeds.
 - 2026-12-03: Sasha's direction: ONLY AI in games, very relevant, post little. Preview workflow built to test the strict filter before it goes live.
+- 2026-12-03: scheduled drafts PAUSED (Daily Schedule node disabled, published) until the strict AI-in-games filter is approved. More news and /news still work. To resume: enable Daily Schedule in Drafts and publish.
