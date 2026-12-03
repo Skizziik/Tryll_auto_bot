@@ -6,21 +6,77 @@ const resp = $input.first().json;
 const txt = (resp.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
 const m = txt.match(/\{[\s\S]*\}/);
 if (!m) throw new Error('Claude answer has no JSON: ' + txt.slice(0, 300));
-let out;
-try { out = JSON.parse(m[0]); } catch (e) { throw new Error('Claude JSON parse failed: ' + m[0].slice(0, 300)); }
-if (!out.pick || out.pick === 'none' || !out.post) {
+let parsed;
+try { parsed = JSON.parse(m[0]); } catch (e) { throw new Error('Claude JSON parse failed: ' + m[0].slice(0, 300)); }
+const picks = Array.isArray(parsed.picks) ? parsed.picks : [];
+const weekly = false;
+
+// ---- image + primary source helpers ----
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+const helpers = this.helpers;
+const MEDIA_ACCOUNTS = /^(ign|pcgamer|gamespot|kotaku|eurogamer|gamesradar|rockpapershotgun|rpsupdates|verge|theverge|gematsu|gamesindustrybiz|gamedeveloper|venturebeat|80lv|unrealengine|godotengine)$/i;
+const OFFICIAL_HOSTS = /^(?:[a-z0-9-]+\.)*(unity\.com|unrealengine\.com|epicgames\.com|news\.xbox\.com|xbox\.com|blog\.playstation\.com|playstation\.com|nvidia\.com|store\.steampowered\.com|steamcommunity\.com|github\.com|huggingface\.co|ubisoft\.com|ea\.com|roblox\.com|microsoft\.com|godotengine\.org|krafton\.com|tencent\.com|netease\.com|square-enix\.com|bandainamco\.com|nintendo\.com)$/i;
+const hostOf = (u) => { const mm = String(u || '').match(/^https?:\/\/([^\/?#:]+)/i); return mm ? mm[1].toLowerCase().replace(/^www\./, '') : ''; };
+const primaryOf = (html, url) => {
+  const own = hostOf(url);
+  const body = html.slice(Math.max(0, html.search(/<article[\s>]/i)));
+  for (const mm of body.matchAll(/<a[^>]+href=["'](https?:\/\/[^"'#]+)["']/gi)) {
+    const h = hostOf(mm[1]);
+    if (h && h !== own && OFFICIAL_HOSTS.test(h) && !/\/(login|signup|account|careers|privacy|terms)/i.test(mm[1])) return { url: mm[1], host: h };
+  }
+  return null;
+};
+const pageImage = async (url) => {
+  try {
+    const html = String(await helpers.httpRequest({ url, timeout: 15000, headers: { 'User-Agent': UA, 'Accept': 'text/html' } })).slice(0, 600000);
+    let img = '';
+    // 1) a photo from a post on X embedded in the article (often the official key art, full size)
+    const tw = html.match(/(?:twitter|x)\.com\/([A-Za-z0-9_]+)\/status\/(\d+)/);
+    if (tw && !MEDIA_ACCOUNTS.test(tw[1])) {
+      try {
+        const j = await helpers.httpRequest({ url: 'https://api.fxtwitter.com/' + tw[1] + '/status/' + tw[2], json: true, timeout: 10000 });
+        const ph = ((((j || {}).tweet || {}).media || {}).photos) || [];
+        if (ph[0] && ph[0].width >= 1000 && /^https:\/\//.test(ph[0].url)) img = ph[0].url;
+      } catch (e) {}
+    }
+    // 2) otherwise og:image / twitter:image
+    if (!img) {
+      const mm = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["'][^>]*content=["']([^"']+)["']/i)
+        || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["']/i);
+      if (mm) {
+        let u = mm[1].replace(/&amp;/g, '&').trim();
+        if (u.startsWith('//')) u = 'https:' + u;
+        if (u.startsWith('/')) { const h = url.match(/^https?:\/\/[^\/]+/); u = h ? h[0] + u : ''; }
+        if (/^https:\/\//.test(u)) img = u;
+      }
+    }
+    return { img, prim: primaryOf(html, url) };
+  } catch (e) { return { img: '', prim: null }; }
+};
+
+// ---- the first ranked pick that has an image becomes the draft (image is required) ----
+let out = null, cand = null, image_url = '', prim = null;
+for (const p of picks) {
+  const c = ctx.candidates.find(x => x.id === p.pick);
+  if (!c || !p.post) continue;
+  const r = await pageImage(c.url);
+  if (!r.img) continue;
+  out = p; cand = c; image_url = r.img; prim = r.prim;
+  break;
+}
+if (!out) {
   // Nothing worth posting. Asked for (More news, /news, by hand): say so. On schedule: stay quiet.
   let asked = false;
   try { asked = $('On Demand').isExecuted === true; } catch (e) {}
   try { asked = asked || $('Run By Hand').isExecuted === true; } catch (e) {}
-  return asked ? [{ json: { none: true, reason: String(out.reason || '') } }] : [];
+  return asked ? [{ json: { none: true, reason: picks.length ? 'no picked news had an image' : 'nothing about AI in games passed the filter' } }] : [];
 }
+out.reason = out.relevance || out.reason || '';
+out.category = 'AI in games';
 
 const post = String(out.post).replace(/\r/g, '').trim();
-const weekly = ctx.mode === 'weekly';
 const tpl = String(out.template || (weekly ? '6' : ''));
-const cand = ctx.candidates.find(c => c.id === out.pick) || null;
-const refs = Array.isArray(out.refs) ? out.refs : [];
+const refs = [];
 
 // ---- format check ----
 const problems = [];
@@ -52,34 +108,6 @@ if (/\b[A-Z]{2,}(?:\s+[A-Z]{2,}){2,}\b/.test(post)) problems.push('ALL CAPS phra
 if (/\btryll\b/i.test(post)) problems.push('mentions Tryll');
 if (post.length > 1900) problems.push('too long (' + post.length + ' chars)');
 
-// ---- article image ----
-// 1) a photo from a post on X embedded in the article (often the official key art, full size; sites only give a crop)
-// 2) otherwise og:image / twitter:image of the article
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
-const helpers = this.helpers;
-const MEDIA_ACCOUNTS = /^(ign|pcgamer|gamespot|kotaku|eurogamer|gamesradar|rockpapershotgun|rpsupdates|verge|theverge|gematsu|gamesindustrybiz|gamedeveloper|venturebeat|80lv|unrealengine|godotengine)$/i;
-const ogImage = async (url) => {
-  try {
-    const html = String(await helpers.httpRequest({ url, timeout: 15000, headers: { 'User-Agent': UA, 'Accept': 'text/html' } })).slice(0, 600000);
-    const tw = html.match(/(?:twitter|x)\.com\/([A-Za-z0-9_]+)\/status\/(\d+)/);
-    if (tw && !MEDIA_ACCOUNTS.test(tw[1])) {
-      try {
-        const j = await helpers.httpRequest({ url: 'https://api.fxtwitter.com/' + tw[1] + '/status/' + tw[2], json: true, timeout: 10000 });
-        const photos = ((((j || {}).tweet || {}).media || {}).photos) || [];
-        if (photos[0] && photos[0].width >= 1000 && /^https:\/\//.test(photos[0].url)) return photos[0].url;
-      } catch (e) {}
-    }
-    const mm = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["'][^>]*content=["']([^"']+)["']/i)
-      || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["']/i);
-    if (!mm) return '';
-    let u = mm[1].replace(/&amp;/g, '&').trim();
-    if (u.startsWith('//')) u = 'https:' + u;
-    if (u.startsWith('/')) { const h = url.match(/^https?:\/\/[^\/]+/); u = h ? h[0] + u : ''; }
-    return /^https:\/\//.test(u) ? u : '';
-  } catch (e) { return ''; }
-};
-const image_url = (!weekly && cand) ? await ogImage(cand.url) : '';
-
 // ---- Discord Components V2 card ----
 // One container: small category label, big article image, the post (David's format), divider,
 // source line and a link button. Accent colour by category.
@@ -95,7 +123,7 @@ if (image_url) inner.push({ type: 12, items: [{ media: { url: image_url }, descr
 inner.push({ type: 10, content: bodyText.slice(0, 3500) });
 if (!weekly) {
   inner.push({ type: 14, divider: true, spacing: 1 });
-  inner.push({ type: 10, content: last });
+  inner.push({ type: 10, content: last + (prim ? ' · Original: [' + prim.host + '](<' + prim.url + '>)' : '') });
   if (cand) inner.push({ type: 1, components: [{ type: 2, style: 5, label: ('Read on ' + site).slice(0, 80), url: cand.url }] });
 }
 const card = { type: 17, accent_color: ACCENT[category] || 0x5865F2, components: inner };
@@ -126,7 +154,7 @@ return [{ json: {
   draft_id,
   kind: ctx.mode,
   template: tpl,
-  source_ref: weekly ? 'weekly:' + new Date().toISOString().slice(0, 10) : (cand ? cand.ref : ''),
+  source_ref: cand ? (cand.ref || 'url:' + cand.url) : '',
   url: cand ? cand.url : '',
   text: post,
   category,

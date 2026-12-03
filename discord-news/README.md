@@ -86,3 +86,7 @@ Discord feeds now (21, incl. The Verge AI and Ars Technica AI): RPS, PC Gamer, G
 - 2026-12-03: scheduled drafts PAUSED (Daily Schedule node disabled, published) until the strict AI-in-games filter is approved. More news and /news still work. To resume: enable Daily Schedule in Drafts and publish.
 - 2026-12-03: test channel cleaned (all Tryll News bot messages deleted via 'One-off: clean test channel' HdHGIvMEqtjNDH2D). Preview v2: no crypto/blockchain, no anti-AI framing, image required, official feeds (Unity, Xbox Wire, PlayStation Blog, NVIDIA Dev), 'Original:' link to the primary source when the article links one.
 - 2026-12-03: decision: small open AI models that can run on-device (e.g. Olmicro) stay in the strict filter.
+- 2026-12-03 (v3, LIVE): Drafts now use the strict filter from the preview: ONLY AI in games, AI must be the main point, no crypto/blockchain,
+  no anti-AI framing, official feeds + Bing News queries, Claude ranks up to 3 picks, the first one WITH an image becomes the draft,
+  'Original:' link to the primary source when the article links one. No good news -> no draft. Schedule 11:00 + 18:00 Rome is back on.
+  Unity Spark draft was put into #industry-news-test by hand ('One-off: Unity Spark draft' vFFQMvi13WQ7gGeu).

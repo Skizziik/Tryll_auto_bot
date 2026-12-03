@@ -62,7 +62,7 @@ for (const f of feeds) {
     if (!title || !/^https?:\/\//.test(link) || isNaN(t) || now - t > windowH * H) continue;
     let about = strip(pick(b, ['description', 'summary'])); if (about.length > 200) about = about.slice(0, 200);
     const site = f.name === 'bing' ? host(link) : f.name;
-    if (BLOCKED.test(host(link)) || /(crypto|blockchain|web3|nft|token)/i.test(title)) continue;
+    if (BLOCKED.test(host(link)) || /\b(crypto|blockchain|web3|nft|token)\b/i.test(title)) continue;
     add({ feed: f.kind, title, about, url: link.split('#')[0], site, date: new Date(t).toISOString() });
     n++;
   }
