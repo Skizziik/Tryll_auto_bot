@@ -5,7 +5,7 @@ const H = 3600e3;
 const now = Date.now();
 let isWeekly = false;
 try { isWeekly = $('Weekly Schedule').isExecuted === true; } catch (e) { isWeekly = false; }
-const windowH = isWeekly ? 7 * 24 : 48;
+const windowH = isWeekly ? 7 * 24 : 72; // the card shows the article date
 
 const norm = (u) => String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('#')[0].split('?')[0].replace(/\/+$/, '');
 const host = (u) => { const m = String(u || '').match(/^https?:\/\/(?:www\.)?([^\/?#]+)/i); return m ? m[1] : ''; };
@@ -51,6 +51,7 @@ for (const s of sources) {
     if (!link) { const lm = b.match(/<link[^>]*href=["']([^"']+)["']/i); if (lm) link = lm[1]; }
     const raw = strip(pick(b, ['pubDate', 'published', 'updated', 'dc:date']));
     const t = Date.parse(raw);
+    if (n >= 10) break; // max 10 per feed, so one busy site does not crowd out the rest
     if (!title || !link || isNaN(t) || now - t > windowH * H) continue;
     const url = link.trim().split('#')[0];
     if (usedUrls.has(norm(url))) continue;
@@ -65,13 +66,13 @@ for (const s of sources) {
 // Recent Discord posts: do not repeat the same topic.
 const recent = posts
   .filter(p => now - Date.parse(p.created_at || 0) < 14 * 24 * H)
-  .map(p => ({ status: p.status, headline: String(p.text || '').split('\n')[0] }));
+  .sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0))
+  .map(p => ({ status: p.status, category: p.category || '', site: host(p.url), headline: String(p.text || '').split('\n')[0] }));
 const publishedThisWeek = posts
   .filter(p => p.status === 'published' && now - Date.parse(p.decided_at || p.created_at || 0) < 7 * 24 * H)
   .map(p => ({ headline: String(p.text || '').split('\n')[0], url: p.url }));
 
-if (cands.length === 0) return [];
-const list = cands.slice(0, 130);
+const list = cands.slice(0, 170); // may be empty: Claude then answers none
 
 const RULES = `You write news posts for the Discord server of Tryll Engine (on-device AI for games). The audience: game developers, modders and players interested in AI in games.
 
@@ -154,6 +155,7 @@ WHAT TO PICK (in this order of priority):
 3. Tools game developers can use right now (engines, AI dev tools, open-source releases).
 4. AI models only when it is a big, widely discussed release with an obvious use in games (for example a strong small model that runs on a gaming PC). Skip routine model drops, research papers, benchmarks, GPU kernel tricks.
 A post must make a normal gamer or game dev say "oh, cool". If the best candidate is dull, answer none.
+VARIETY: RECENT_DISCORD_POSTS is newest first. If a good alternative exists, do not pick the same category as the two latest posts, and not the same site as the latest post.
 
 CONTENT RULES:
 - Only facts from the candidate's title and description. Never invent dates, platforms, numbers or names. If a key-points field is unknown, use the short template instead.

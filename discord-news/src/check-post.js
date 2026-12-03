@@ -8,7 +8,13 @@ const m = txt.match(/\{[\s\S]*\}/);
 if (!m) throw new Error('Claude answer has no JSON: ' + txt.slice(0, 300));
 let out;
 try { out = JSON.parse(m[0]); } catch (e) { throw new Error('Claude JSON parse failed: ' + m[0].slice(0, 300)); }
-if (!out.pick || out.pick === 'none' || !out.post) return [];
+if (!out.pick || out.pick === 'none' || !out.post) {
+  // Nothing worth posting. Asked for (More news, /news, by hand): say so. On schedule: stay quiet.
+  let asked = false;
+  try { asked = $('On Demand').isExecuted === true; } catch (e) {}
+  try { asked = asked || $('Run By Hand').isExecuted === true; } catch (e) {}
+  return asked ? [{ json: { none: true, reason: String(out.reason || '') } }] : [];
+}
 
 const post = String(out.post).replace(/\r/g, '').trim();
 const weekly = ctx.mode === 'weekly';
@@ -46,12 +52,23 @@ if (/\b[A-Z]{2,}(?:\s+[A-Z]{2,}){2,}\b/.test(post)) problems.push('ALL CAPS phra
 if (/\btryll\b/i.test(post)) problems.push('mentions Tryll');
 if (post.length > 1900) problems.push('too long (' + post.length + ' chars)');
 
-// ---- article image (og:image / twitter:image) ----
+// ---- article image ----
+// 1) a photo from a post on X embedded in the article (often the official key art, full size; sites only give a crop)
+// 2) otherwise og:image / twitter:image of the article
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 const helpers = this.helpers;
+const MEDIA_ACCOUNTS = /^(ign|pcgamer|gamespot|kotaku|eurogamer|gamesradar|rockpapershotgun|rpsupdates|verge|theverge|gematsu|gamesindustrybiz|gamedeveloper|venturebeat|80lv|unrealengine|godotengine)$/i;
 const ogImage = async (url) => {
   try {
-    const html = String(await helpers.httpRequest({ url, timeout: 15000, headers: { 'User-Agent': UA, 'Accept': 'text/html' } })).slice(0, 400000);
+    const html = String(await helpers.httpRequest({ url, timeout: 15000, headers: { 'User-Agent': UA, 'Accept': 'text/html' } })).slice(0, 600000);
+    const tw = html.match(/(?:twitter|x)\.com\/([A-Za-z0-9_]+)\/status\/(\d+)/);
+    if (tw && !MEDIA_ACCOUNTS.test(tw[1])) {
+      try {
+        const j = await helpers.httpRequest({ url: 'https://api.fxtwitter.com/' + tw[1] + '/status/' + tw[2], json: true, timeout: 10000 });
+        const photos = ((((j || {}).tweet || {}).media || {}).photos) || [];
+        if (photos[0] && photos[0].width >= 1000 && /^https:\/\//.test(photos[0].url)) return photos[0].url;
+      } catch (e) {}
+    }
     const mm = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["'][^>]*content=["']([^"']+)["']/i)
       || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["']/i);
     if (!mm) return '';
@@ -112,6 +129,7 @@ return [{ json: {
   source_ref: weekly ? 'weekly:' + new Date().toISOString().slice(0, 10) : (cand ? cand.ref : ''),
   url: cand ? cand.url : '',
   text: post,
+  category,
   image_url,
   problems,
   draft_payload,

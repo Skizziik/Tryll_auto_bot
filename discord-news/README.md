@@ -20,7 +20,13 @@ Daily 11:00 / Fri 15:00 (Rome)
   /news (slash command): make a draft right now
 ```
 
-- One draft a day at most (or none, if nothing is good enough). Friday also gets the weekly roundup (template 6).
+- Automatic: one draft a day at 11:00 Rome (none if nothing is good enough), plus the weekly roundup on Friday 15:00.
+  On demand: More news / `/news`. Anti-spam: one search per 90 s (static data in Buttons > Decide); extra presses get a private "already looking" reply.
+  Nothing good found on demand -> a silent "No fresh news worth a post right now" line. On schedule it stays quiet.
+- Variety: 72 h window, max 10 items per feed, Claude avoids the category of the two latest drafts and the site of the latest one.
+- Image: a photo from a post on X embedded in the article (official key art, full size, via api.fxtwitter.com) if there is one;
+  otherwise the article's og:image. Sites like IGN only give a cropped header image.
+- Publishing is David's call (community manager); Max only tests.
 - Format check results are shown under the draft (`Format check: OK` or the list of problems).
 - Anyone who sees #industry-news-test can press the buttons; `/news` is for admins. The channel is private but every
   Administrator role sees it (Discord rule). Drafts are sent silent (flag 4096: no push/desktop notification); while
@@ -64,6 +70,7 @@ Drafts keep coming to #industry-news-test; only the published copy goes to #indu
 
 Add a row to `discord_sources` (`name`, `feed_url`, `kind` = gaming / industry, `active` = true).
 AI news comes from the Telegram bot's `news_sources` / `stories`.
+Discord feeds now (19): RPS, PC Gamer, Gematsu, Eurogamer, IGN, The Verge, GamesRadar, Kotaku, GameSpot (gaming); GamesIndustry.biz, Game Developer, 80.lv, GamesBeat (industry); Unreal Engine, Godot (dev). Check `discord_sources` for the live list.
 
 ## Status
 
@@ -71,3 +78,4 @@ AI news comes from the Telegram bot's `news_sources` / `stories`.
 - 2026-12-03 (v2): card with image, games-first selection, 4 more gaming feeds (Eurogamer, IGN, The Verge, 80.lv), Publish / Another one / Skip with draft cleanup, `/news` command.
 - 2026-12-03 (v2.1): buttons open to everyone, silent drafts, article date on the card.
 - 2026-12-03 (v2.2): buttons Publish / More news / Delete (clearer; Publish no longer duplicates in the test channel).
+- 2026-12-03 (v2.3): More news cooldown, no-news message, 72 h + variety rule, 6 more feeds, key art from embedded X posts.
