@@ -20,8 +20,10 @@ Daily 11:00 / Fri 15:00 (Rome)
 
 - One draft a day at most (or none, if nothing is good enough). Friday also gets the weekly roundup (template 6).
 - Format check results are shown under the draft (`Format check: OK` or the list of problems).
-- Only Skizzik (`487991802398507009`) and splash (`373471835444084736`) can press the buttons or use `/news`
-  (`APPROVERS` in Buttons > Decide). Admins can still see #industry-news-test: Discord always shows every channel to Administrator roles.
+- Anyone who sees #industry-news-test can press the buttons; `/news` is for admins. The channel is private but every
+  Administrator role sees it (Discord rule). Drafts are sent silent (flag 4096: no push/desktop notification); while
+  TARGET_CHANNEL is the test channel, published cards are silent too.
+- Card label shows category · site · article date (from the feed / the Telegram bot's first_sent).
 - Card = Discord Components V2: one container with accent colour by category (AI in games, Gaming, Dev tools, AI, Industry),
   small category label, big article image, the post text, divider, source line, "Read on <site>" button.
 - Selection priority: AI inside games > big gaming news > dev tools > only big AI model releases.
@@ -65,3 +67,4 @@ AI news comes from the Telegram bot's `news_sources` / `stories`.
 
 - 2026-12-03: tested end to end in #industry-news-test (draft → Publish → clean post, row marked `published`). Drafts workflow published: drafts arrive every day at 11:00 Rome, weekly roundup on Friday 15:00.
 - 2026-12-03 (v2): card with image, games-first selection, 4 more gaming feeds (Eurogamer, IGN, The Verge, 80.lv), Publish / Another one / Skip with draft cleanup, `/news` command.
+- 2026-12-03 (v2.1): buttons open to everyone, silent drafts, article date on the card.

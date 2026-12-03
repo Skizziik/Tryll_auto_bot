@@ -70,7 +70,10 @@ const ACCENT = { 'AI in games': 0x5865F2, 'Gaming': 0x57F287, 'Dev tools': 0x00A
 const category = String(out.category || (weekly ? 'Weekly roundup' : '')).split('|')[0].trim() || 'News';
 const site = cand ? cand.site : '';
 const bodyText = weekly ? post : lines.slice(0, -1).join('\n').trim();
-const inner = [{ type: 10, content: '-# ' + category + (site ? ' · ' + site : '') }];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const d = cand ? new Date(cand.date) : new Date();
+const dateLabel = isNaN(d.getTime()) ? '' : d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
+const inner = [{ type: 10, content: '-# ' + [category, site, dateLabel].filter(Boolean).join(' · ') }];
 if (image_url) inner.push({ type: 12, items: [{ media: { url: image_url }, description: (lines[0] || '').replace(/\*/g, '').slice(0, 250) }] });
 inner.push({ type: 10, content: bodyText.slice(0, 3500) });
 if (!weekly) {
@@ -89,7 +92,7 @@ const meta = [
   problems.length ? '-# Format check: ' + problems.join('; ') : '-# Format check: OK',
 ].join('\n');
 const draft_payload = {
-  flags: 32768,
+  flags: 32768 | 4096, // Components V2 + silent (no push / desktop notification)
   allowed_mentions: { parse: [] },
   components: [
     { type: 10, content: meta },
