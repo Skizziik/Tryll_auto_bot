@@ -1,0 +1,55 @@
+# Discord News
+
+Posts news to the Tryll Engine Discord server in the community format from David
+(`news-post-examples.md`: bold headline only, masked links `[Text](<url>)`, `-# Source:` last line,
+one short question, no emoji / headings / italics). Every post goes through manual approval first.
+
+## How it works
+
+```
+Daily 11:00 / Fri 15:00 (Rome)
+  stories (Telegram news bot, already deduped)  ─┐
+  discord_sources (gaming + industry RSS)        ─┴─► Claude Sonnet 5.5 picks ONE item (or none),
+                                                      writes the post in template 1-5 (6 = weekly roundup)
+  ─► format check (code) ─► draft with Publish / Skip buttons in private #industry-news-test
+  ─► admin presses Publish ─► bot posts the same text to the target channel
+```
+
+- One draft a day at most (or none, if nothing is good enough). Friday also gets the weekly roundup (template 6).
+- Format check results are shown under the draft (`Format check: OK` or the list of problems).
+- Only server admins (Administrator permission) can press the buttons.
+- Not posted: Google News redirect links, competitors' AI-NPC products, funding/layoffs/lawsuits, opinion pieces.
+- Topics already drafted in the last 14 days are not repeated.
+
+## n8n (folder **Discord News**)
+
+| Workflow | ID | What |
+|---|---|---|
+| Discord News · Drafts | `l1fPHtp1se8qGtFl` | schedules, candidates, Claude, format check, draft to the test channel |
+| Discord News · Buttons | `nwXIdXJojRtAJqyK` | Discord interactions endpoint `/webhook/discord-news-interactions`: signature check, Publish / Skip |
+
+Data tables: `discord_posts` (`8QMkYSu2fL5Yx6tw`: every draft and what happened to it),
+`discord_sources` (`QtCltzPRlNTzYGXr`: gaming/industry RSS, `active` on/off). Reads `stories` (`QSazNbs9LfUBFQKc`)
+of the Telegram news bot, never writes it. The Telegram bot (`TryllAuto Bot`) is not changed.
+
+Code of the Code nodes: `src/` (same text as in n8n).
+
+## Discord
+
+- Server TryllEngine `1386706349387153538`.
+- Test channel: **#industry-news-test** `1578016567084716293` (private: admins only).
+- Real channel: **#industry-news** `1407047528725086208`.
+- App / bot: **Tryll News**, application ID `1578017990069452871`. Interactions Endpoint URL =
+  `https://tryllenginemain.app.n8n.cloud/webhook/discord-news-interactions`.
+- n8n credential for the bot: Header Auth, `Authorization: Bot <token>` (token lives only in n8n).
+
+## Go live (after testing)
+
+1. In **Discord News · Buttons** → node `Decide` → `TARGET_CHANNEL = '1407047528725086208'`, publish the workflow.
+2. Give the bot Send Messages in #industry-news.
+Drafts keep coming to #industry-news-test; only the published copy goes to #industry-news.
+
+## Sources
+
+Add a row to `discord_sources` (`name`, `feed_url`, `kind` = gaming / industry, `active` = true).
+AI news comes from the Telegram bot's `news_sources` / `stories`.
