@@ -7,7 +7,7 @@ one short question, no emoji / headings / italics). Every post goes through manu
 ## How it works
 
 ```
-Daily 11:00 / Fri 15:00 (Rome)
+11:00 and 18:00 (Rome) + More news / /news
   stories (Telegram news bot, already deduped)  ─┐
   discord_sources (gaming + industry RSS)        ─┴─► Claude Sonnet 5.5 picks ONE item (or none),
                                                       writes the post in template 1-5 (6 = weekly roundup)
@@ -20,8 +20,9 @@ Daily 11:00 / Fri 15:00 (Rome)
   /news (slash command): make a draft right now
 ```
 
-- Automatic: one draft a day at 11:00 Rome (none if nothing is good enough), plus the weekly roundup on Friday 15:00.
-  On demand: More news / `/news`. Anti-spam: one search per 90 s (static data in Buttons > Decide); extra presses get a private "already looking" reply.
+- Automatic: two drafts a day, 11:00 and 18:00 Rome (none if nothing is good enough). Weekly roundup is OFF
+  (Weekly Schedule node disabled; the user does not want it in Discord).
+  On demand: More news / `/news`. Anti-spam: one search per 30 s (static data in Buttons > Decide); extra presses get a private "already looking" reply.
   Nothing good found on demand -> a silent "No fresh news worth a post right now" line. On schedule it stays quiet.
 - Variety: 72 h window, max 10 items per feed, Claude avoids the category of the two latest drafts and the site of the latest one.
 - Image: a photo from a post on X embedded in the article (official key art, full size, via api.fxtwitter.com) if there is one;
@@ -34,7 +35,7 @@ Daily 11:00 / Fri 15:00 (Rome)
 - Card label shows category · site · article date (from the feed / the Telegram bot's first_sent).
 - Card = Discord Components V2: one container with accent colour by category (AI in games, Gaming, Dev tools, AI, Industry),
   small category label, big article image, the post text, divider, source line, "Read on <site>" button.
-- Selection priority: AI inside games > big gaming news > dev tools > only big AI model releases.
+- Mix like David's templates: about half AI news (1-2: AI in games, fun AI tools/demos, notable models), about half gaming (3-4), sometimes other (5: engines, hardware, industry). After a gaming draft the bot prefers AI and the other way round.
 - Not posted: Google News redirect links, competitors' AI-NPC products, funding/layoffs/lawsuits, opinion pieces.
 - Topics already drafted in the last 14 days are not repeated.
 
@@ -70,7 +71,7 @@ Drafts keep coming to #industry-news-test; only the published copy goes to #indu
 
 Add a row to `discord_sources` (`name`, `feed_url`, `kind` = gaming / industry, `active` = true).
 AI news comes from the Telegram bot's `news_sources` / `stories`.
-Discord feeds now (19): RPS, PC Gamer, Gematsu, Eurogamer, IGN, The Verge, GamesRadar, Kotaku, GameSpot (gaming); GamesIndustry.biz, Game Developer, 80.lv, GamesBeat (industry); Unreal Engine, Godot (dev). Check `discord_sources` for the live list.
+Discord feeds now (21, incl. The Verge AI and Ars Technica AI): RPS, PC Gamer, Gematsu, Eurogamer, IGN, The Verge, GamesRadar, Kotaku, GameSpot (gaming); GamesIndustry.biz, Game Developer, 80.lv, GamesBeat (industry); Unreal Engine, Godot (dev). Check `discord_sources` for the live list.
 
 ## Status
 
@@ -79,3 +80,4 @@ Discord feeds now (19): RPS, PC Gamer, Gematsu, Eurogamer, IGN, The Verge, Games
 - 2026-12-03 (v2.1): buttons open to everyone, silent drafts, article date on the card.
 - 2026-12-03 (v2.2): buttons Publish / More news / Delete (clearer; Publish no longer duplicates in the test channel).
 - 2026-12-03 (v2.3): More news cooldown, no-news message, 72 h + variety rule, 6 more feeds, key art from embedded X posts.
+- 2026-12-03 (v2.4): two drafts a day (11:00, 18:00), weekly roundup off, AI/gaming mix, cooldown 30 s, +2 AI feeds.

@@ -7,9 +7,9 @@
 const TARGET_CHANNEL = '1578016567084716293';
 const j = $input.first().json;
 const eph = (text) => ({ type: 4, data: { flags: 64, content: text } });
-// Anti-spam: one news search at a time (90 s), however many times More news or /news is pressed.
+// Anti-spam: one news search at a time (30 s), however many times More news or /news is pressed.
 const state = $getWorkflowStaticData('global');
-const busy = () => Date.now() - (state.lastSearch || 0) < 90000;
+const busy = () => Date.now() - (state.lastSearch || 0) < 30000;
 const wait = [{ json: { action: 'wait', response: eph('Already looking for news, the draft will show up in a minute.') } }];
 if (j.type === 2) {
   if (j.command !== 'news') return [{ json: { action: 'ignore', response: eph('Unknown command.') } }];

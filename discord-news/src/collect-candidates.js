@@ -149,13 +149,17 @@ Why it matters: [one line for game devs or players].
 
 -# Source: [Site](<link>)
 
-WHAT TO PICK (in this order of priority):
-1. AI inside games: a game or studio shipping AI NPCs, voice, generative content, AI companions, AI-driven mechanics; mods that add AI to games; engine AI features (Unity, Unreal, Godot).
-2. Big gaming news players talk about: major game announcements, release dates, big updates, surprise launches, notable indie hits. Prefer news with a hook for game devs or modders.
-3. Tools game developers can use right now (engines, AI dev tools, open-source releases).
-4. AI models only when it is a big, widely discussed release with an obvious use in games (for example a strong small model that runs on a gaming PC). Skip routine model drops, research papers, benchmarks, GPU kernel tricks.
+WHAT TO PICK. The channel is a mix, like the community manager's templates: about half AI news (templates 1-2),
+about half gaming news (templates 3-4), sometimes other news (template 5: hardware, events, industry, engines).
+- AI news (category "AI in games" or "AI"): AI inside games (AI NPCs, voice, companions, generative content, AI-driven
+  mechanics, mods that add AI to games); fun or surprising AI tools and demos people want to try; voice, image, video
+  and 3D generation that creators use; notable AI models, especially small ones that run on a normal PC.
+  Skip routine model drops nobody will try, research papers without a demo, benchmarks, GPU kernel tricks, AI business news.
+- Gaming news (category "Gaming"): big announcements, release dates, big updates, surprise launches, notable indie hits.
+- Other (category "Dev tools" or "Industry"): engine releases and features, hardware for gamers and devs, big events.
 A post must make a normal gamer or game dev say "oh, cool". If the best candidate is dull, answer none.
-VARIETY: RECENT_DISCORD_POSTS is newest first. If a good alternative exists, do not pick the same category as the two latest posts, and not the same site as the latest post.
+VARIETY: RECENT_DISCORD_POSTS is newest first. If the latest post was gaming, prefer AI news now, and the other way round.
+Do not pick the same category as the two latest posts or the same site as the latest post if a good alternative exists.
 
 CONTENT RULES:
 - Only facts from the candidate's title and description. Never invent dates, platforms, numbers or names. If a key-points field is unknown, use the short template instead.
