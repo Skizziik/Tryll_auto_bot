@@ -32,7 +32,16 @@ const BING = [
   '"AI-powered" game', '"AI voice" game characters', '"Unity AI"', '"Unreal Engine" AI', '"on-device AI" games',
   '"AI mod" game', 'Steam "AI disclosure"', 'LLM NPC dialogue game', '"AI" game studio "machine learning"',
 ];
-const feeds = sources.map(s => ({ name: s.name, url: s.feed_url, kind: s.kind }))
+// Official / primary sources (only in this preview for now)
+const OFFICIAL = [
+  { name: 'Unity Blog', url: 'https://unity.com/blog/rss', kind: 'official' },
+  { name: 'Xbox Wire', url: 'https://news.xbox.com/en-us/feed/', kind: 'official' },
+  { name: 'PlayStation Blog', url: 'https://blog.playstation.com/feed/', kind: 'official' },
+  { name: 'NVIDIA Developer', url: 'https://developer.nvidia.com/blog/feed', kind: 'official' },
+];
+// Never: crypto / blockchain / web3 outlets and content farms
+const BLOCKED = /(blockchain|crypto|coin|bitcoin|web3|nft|decrypt\.co|benzinga|msn\.com|yahoo\.com)/i;
+const feeds = OFFICIAL.concat(sources.map(s => ({ name: s.name, url: s.feed_url, kind: s.kind })))
   .concat(BING.map(q => ({ name: 'bing', url: 'https://www.bing.com/news/search?q=' + encodeURIComponent(q) + '&format=rss&setlang=en-us&cc=US&mkt=en-US&qft=interval%3d%227%22', kind: 'bing:' + q })));
 const stats = [];
 for (const f of feeds) {
@@ -53,6 +62,7 @@ for (const f of feeds) {
     if (!title || !/^https?:\/\//.test(link) || isNaN(t) || now - t > windowH * H) continue;
     let about = strip(pick(b, ['description', 'summary'])); if (about.length > 200) about = about.slice(0, 200);
     const site = f.name === 'bing' ? host(link) : f.name;
+    if (BLOCKED.test(host(link)) || /(crypto|blockchain|web3|nft|token)/i.test(title)) continue;
     add({ feed: f.kind, title, about, url: link.split('#')[0], site, date: new Date(t).toISOString() });
     n++;
   }
@@ -60,16 +70,21 @@ for (const f of feeds) {
 }
 
 const list = cands.slice(0, 220);
-const RULES = `You pick news for the Discord server of Tryll Engine (on-device AI for games). The channel is ONLY about AI in games.
+const RULES = `You pick news for the Discord server of Tryll Engine, an AI-native company that makes on-device AI for games.
+The channel is ONLY about AI in games, and we post rarely: only the most interesting, clearly relevant news.
 
-KEEP only news where AI and games meet, directly:
-- A game, mod or studio using AI inside the game: AI NPCs, LLM dialogue, AI voices, AI companions, generative content, AI opponents, agents that play games.
-- AI tools for making games: engine AI features (Unity, Unreal, Godot plugins), AI for game art, 3D, animation, voice, code, testing.
-- On-device / local AI running in games or on gaming hardware.
-- Facts about AI in the games industry: platform rules (Steam AI disclosure), adoption numbers, studio policies, research with a playable demo.
-REJECT: gaming news with no AI angle; general AI news with no game angle; engine news without AI; opinion pieces, listicles,
-funding, layoffs, lawsuits; promotion of competing AI-NPC middleware (Inworld, Convai, Artificial Agency, NVIDIA ACE pitches).
-Prefer fresh, concrete news from known outlets. Two items about the same story count once.
+KEEP only news where AI is the main point AND it is about games:
+- A game, mod or studio shipping AI inside the game: AI NPCs, LLM dialogue, AI voices, AI companions, generative content, AI opponents, agents that play games.
+- AI tools for making games: engine AI features (Unity, Unreal, Godot), AI for game art, 3D, animation, voice, code, testing.
+- On-device / local AI running in games or on gaming hardware (NVIDIA, consumer GPUs, consoles, phones).
+- Concrete progress of AI in the games industry: big studios or platforms adopting AI, launches, demos people can try.
+REJECT:
+- News where AI is only a side angle (a store event cancelled, layoffs "because of AI", a game review mentioning AI).
+- News that shows AI in games as a problem: bans, restrictions, backlash, "AI slop", lawsuits, legal fears. We are an AI-native company; posts must not argue against AI in games.
+- Anything about crypto, blockchain, web3, NFT, tokens.
+- General AI news with no game angle; gaming news with no AI angle; opinion pieces, listicles, funding, competing AI-NPC middleware (Inworld, Convai, Artificial Agency, NVIDIA ACE pitches).
+SOURCES: prefer the primary source (the company's own blog or announcement, feed "official") over a re-post of the same story.
+Prefer known outlets. Two items about the same story count once.
 
 Write each post in the community manager's format:
 - Bold only the headline and the lead-in word of a bullet. "-" bullets, one line each. Empty line between blocks.
@@ -79,10 +94,10 @@ Templates: 1 AI news short (headline, 1-2 sentences, "For games: ...", question,
 3 game news short (announcement + one line on the AI use); 5 other (what happened + "Why it matters: ...").
 
 Answer with JSON only: {"picks":[{"pick":"C<n>","template":"1|2|3|5","relevance":"one line: where exactly AI meets games","post":"<the post>"}]}
-Up to 5 picks, best first. Fewer is fine; an empty list if nothing qualifies.`;
+Up to 8 picks, best first (only 5 with a usable image will be shown). Fewer is fine; an empty list if nothing qualifies.`;
 
 return [{ json: {
   candidates: list,
   feed_stats: stats,
-  request_body: { model: 'claude-sonnet-5-5', max_tokens: 5000, system: RULES, messages: [{ role: 'user', content: JSON.stringify({ candidates: list }) }] },
+  request_body: { model: 'claude-sonnet-5-5', max_tokens: 7000, system: RULES, messages: [{ role: 'user', content: JSON.stringify({ candidates: list }) }] },
 } }];
