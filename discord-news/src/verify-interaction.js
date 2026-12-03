@@ -23,6 +23,9 @@ return [{ json: {
   type: body.type || 0,
   custom_id: (body.data && body.data.custom_id) || '',
   user: u.global_name || u.username || '',
+  user_id: u.id || '',
+  channel_id: body.channel_id || (body.channel && body.channel.id) || '',
+  command: (body.data && body.data.name) || '',
   perms: (body.member && body.member.permissions) || '0',
   message_content: (body.message && body.message.content) || '',
 } }];

@@ -55,7 +55,7 @@ for (const s of sources) {
     const url = link.trim().split('#')[0];
     if (usedUrls.has(norm(url))) continue;
     let about = strip(pick(b, ['description', 'summary']));
-    if (about.length > 280) about = about.slice(0, 280);
+    if (about.length > 200) about = about.slice(0, 200);
     add({ ref: 'rss:' + norm(url), feed: s.kind, title, about, url, site: s.name, date: new Date(t).toISOString() });
     n++;
   }
@@ -71,7 +71,7 @@ const publishedThisWeek = posts
   .map(p => ({ headline: String(p.text || '').split('\n')[0], url: p.url }));
 
 if (cands.length === 0) return [];
-const list = cands.slice(0, 70);
+const list = cands.slice(0, 130);
 
 const RULES = `You write news posts for the Discord server of Tryll Engine (on-device AI for games). The audience: game developers, modders and players interested in AI in games.
 
@@ -148,6 +148,13 @@ Why it matters: [one line for game devs or players].
 
 -# Source: [Site](<link>)
 
+WHAT TO PICK (in this order of priority):
+1. AI inside games: a game or studio shipping AI NPCs, voice, generative content, AI companions, AI-driven mechanics; mods that add AI to games; engine AI features (Unity, Unreal, Godot).
+2. Big gaming news players talk about: major game announcements, release dates, big updates, surprise launches, notable indie hits. Prefer news with a hook for game devs or modders.
+3. Tools game developers can use right now (engines, AI dev tools, open-source releases).
+4. AI models only when it is a big, widely discussed release with an obvious use in games (for example a strong small model that runs on a gaming PC). Skip routine model drops, research papers, benchmarks, GPU kernel tricks.
+A post must make a normal gamer or game dev say "oh, cool". If the best candidate is dull, answer none.
+
 CONTENT RULES:
 - Only facts from the candidate's title and description. Never invent dates, platforms, numbers or names. If a key-points field is unknown, use the short template instead.
 - Do not mention Tryll Engine. Do not promote competing AI-NPC middleware (Inworld, Convai, Artificial Agency, NVIDIA ACE as a product pitch): skip such items.
@@ -173,10 +180,10 @@ Also:
 Which one caught your eye?
 
 Pick the 5 best stories of the week (3 to 6 is fine, keep the sections; drop a section if it has nothing good). Prefer stories already published on the server this week (PUBLISHED_THIS_WEEK), then the best candidates. The roundup has no Source line.
-Answer with JSON only: {"pick":"weekly","refs":["C1","C7"],"template":"6","post":"<the post>","reason":"<one line, why these>"}`;
+Answer with JSON only: {"pick":"weekly","refs":["C1","C7"],"template":"6","category":"Weekly roundup","post":"<the post>","reason":"<one line, why these>"}`;
 } else {
-  task = `Pick the ONE best candidate for the server today: something the community would really want to read and talk about. AI in games, a notable AI model or tool game devs can use, or a big gaming story. Do not repeat a topic from RECENT_DISCORD_POSTS. If nothing is good enough, answer {"pick":"none","reason":"..."}.
-Otherwise answer with JSON only: {"pick":"C<n>","template":"1-5","post":"<the post>","reason":"<one line, why this one>"}`;
+  task = `Pick the ONE best candidate for the server today, following WHAT TO PICK. Do not repeat a topic from RECENT_DISCORD_POSTS. If nothing is good enough, answer {"pick":"none","reason":"..."}.
+Otherwise answer with JSON only: {"pick":"C<n>","template":"1-5","category":"AI in games | Gaming | Dev tools | AI | Industry","post":"<the post>","reason":"<one line, why this one>"}`;
 }
 
 const user = JSON.stringify({ candidates: list, RECENT_DISCORD_POSTS: recent, PUBLISHED_THIS_WEEK: isWeekly ? publishedThisWeek : undefined });

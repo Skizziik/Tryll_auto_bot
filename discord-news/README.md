@@ -11,13 +11,20 @@ Daily 11:00 / Fri 15:00 (Rome)
   stories (Telegram news bot, already deduped)  ─┐
   discord_sources (gaming + industry RSS)        ─┴─► Claude Sonnet 5.5 picks ONE item (or none),
                                                       writes the post in template 1-5 (6 = weekly roundup)
-  ─► format check (code) ─► draft with Publish / Skip buttons in private #industry-news-test
-  ─► admin presses Publish ─► bot posts the same text to the target channel
+  ─► format check (code) + article image (og:image)
+  ─► draft card with Publish / Another one / Skip in #industry-news-test
+  ─► Publish: bot posts the clean card to TARGET_CHANNEL, draft deleted
+     Skip: draft deleted · Another one: draft deleted + a new draft is made
+  /news (slash command): make a draft right now
 ```
 
 - One draft a day at most (or none, if nothing is good enough). Friday also gets the weekly roundup (template 6).
 - Format check results are shown under the draft (`Format check: OK` or the list of problems).
-- Only server admins (Administrator permission) can press the buttons.
+- Only Skizzik (`487991802398507009`) and splash (`373471835444084736`) can press the buttons or use `/news`
+  (`APPROVERS` in Buttons > Decide). Admins can still see #industry-news-test: Discord always shows every channel to Administrator roles.
+- Card = Discord Components V2: one container with accent colour by category (AI in games, Gaming, Dev tools, AI, Industry),
+  small category label, big article image, the post text, divider, source line, "Read on <site>" button.
+- Selection priority: AI inside games > big gaming news > dev tools > only big AI model releases.
 - Not posted: Google News redirect links, competitors' AI-NPC products, funding/layoffs/lawsuits, opinion pieces.
 - Topics already drafted in the last 14 days are not repeated.
 
@@ -32,7 +39,7 @@ Data tables: `discord_posts` (`8QMkYSu2fL5Yx6tw`: every draft and what happened 
 `discord_sources` (`QtCltzPRlNTzYGXr`: gaming/industry RSS, `active` on/off). Reads `stories` (`QSazNbs9LfUBFQKc`)
 of the Telegram news bot, never writes it. The Telegram bot (`TryllAuto Bot`) is not changed.
 
-Code of the Code nodes: `src/` (same text as in n8n). Full workflow definitions (n8n Workflow SDK, can be re-created with `create_workflow_from_code`): `workflows/`.
+Code of the Code nodes: `src/` (same text as in n8n). `workflows/*.sdk.js` = first version (v1) snapshots; the live workflows in n8n are newer (v2 card, editors-only buttons). Code nodes in `src/` are current.
 
 ## Discord
 
@@ -45,7 +52,7 @@ Code of the Code nodes: `src/` (same text as in n8n). Full workflow definitions 
 
 ## Go live (after testing)
 
-1. In **Discord News · Buttons** → node `Decide` → `TARGET_CHANNEL = '1407047528725086208'`, publish the workflow.
+1. In **Discord News · Buttons** → node `Decide` → `TARGET_CHANNEL = '1407047528725086208'` (now `1578016567084716293`, the test channel), publish the workflow.
 2. Give the bot Send Messages in #industry-news.
 Drafts keep coming to #industry-news-test; only the published copy goes to #industry-news.
 
@@ -57,3 +64,4 @@ AI news comes from the Telegram bot's `news_sources` / `stories`.
 ## Status
 
 - 2026-12-03: tested end to end in #industry-news-test (draft → Publish → clean post, row marked `published`). Drafts workflow published: drafts arrive every day at 11:00 Rome, weekly roundup on Friday 15:00.
+- 2026-12-03 (v2): card with image, games-first selection, 4 more gaming feeds (Eurogamer, IGN, The Verge, 80.lv), Publish / Another one / Skip with draft cleanup, `/news` command.
