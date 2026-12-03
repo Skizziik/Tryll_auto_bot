@@ -44,6 +44,7 @@ one short question, no emoji / headings / italics). Every post goes through manu
 | Workflow | ID | What |
 |---|---|---|
 | Discord News · Drafts | `l1fPHtp1se8qGtFl` | schedules, candidates, Claude, format check, draft to the test channel |
+| Discord News · Preview | `KLbhrh75xP6w3GLH` | manual test: strict AI-in-games search (+ Bing News queries), top 5 cards to Skizzik's DM; touches nothing else |
 | Discord News · Buttons | `nwXIdXJojRtAJqyK` | Discord interactions endpoint `/webhook/discord-news-interactions`: signature check, Publish / Skip |
 
 Data tables: `discord_posts` (`8QMkYSu2fL5Yx6tw`: every draft and what happened to it),
@@ -81,3 +82,4 @@ Discord feeds now (21, incl. The Verge AI and Ars Technica AI): RPS, PC Gamer, G
 - 2026-12-03 (v2.2): buttons Publish / More news / Delete (clearer; Publish no longer duplicates in the test channel).
 - 2026-12-03 (v2.3): More news cooldown, no-news message, 72 h + variety rule, 6 more feeds, key art from embedded X posts.
 - 2026-12-03 (v2.4): two drafts a day (11:00, 18:00), weekly roundup off, AI/gaming mix, cooldown 30 s, +2 AI feeds.
+- 2026-12-03: Sasha's direction: ONLY AI in games, very relevant, post little. Preview workflow built to test the strict filter before it goes live.
