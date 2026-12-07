@@ -29,5 +29,10 @@ return [{ json: {
   draft_id: draftId,
   target: TARGET_CHANNEL,
   who: j.user,
-  response: action === 'more' ? eph('Looking for more news. A new draft will show up here in about a minute.') : { type: 6 },
+  // A private confirmation for whoever pressed: in the test channel Publish changes the draft in place, easy to miss.
+  response: action === 'more' ? eph('Looking for more news. A new draft will show up here in about a minute.')
+    : action === 'pub' ? eph(TARGET_CHANNEL === '1578016567084716293'
+        ? 'Published. In #industry-news-test the draft itself becomes the final post: the draft note and the buttons disappear.'
+        : 'Published to <#' + TARGET_CHANNEL + '>.')
+    : eph('Deleted. This news will not be suggested again.'),
 } }];

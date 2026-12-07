@@ -90,3 +90,4 @@ Discord feeds now (21, incl. The Verge AI and Ars Technica AI): RPS, PC Gamer, G
   no anti-AI framing, official feeds + Bing News queries, Claude ranks up to 3 picks, the first one WITH an image becomes the draft,
   'Original:' link to the primary source when the article links one. No good news -> no draft. Schedule 11:00 + 18:00 Rome is back on.
   Unity Spark draft was put into #industry-news-test by hand ('One-off: Unity Spark draft' vFFQMvi13WQ7gGeu).
+- 2026-12-07: Publish / Delete now answer the person who pressed with a private message (in the test channel Publish only changes the draft in place, which looked like nothing happened). First live publish: Minecraft Ender Dragon AI story, pressed by Niko.
