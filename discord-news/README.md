@@ -91,3 +91,4 @@ Discord feeds now (21, incl. The Verge AI and Ars Technica AI): RPS, PC Gamer, G
   'Original:' link to the primary source when the article links one. No good news -> no draft. Schedule 11:00 + 18:00 Rome is back on.
   Unity Spark draft was put into #industry-news-test by hand ('One-off: Unity Spark draft' vFFQMvi13WQ7gGeu).
 - 2026-12-07: Publish / Delete now answer the person who pressed with a private message (in the test channel Publish only changes the draft in place, which looked like nothing happened). First live publish: Minecraft Ender Dragon AI story, pressed by Niko.
+- 2026-12-07: LIVE. Bot got View / Send / Embed in #industry-news (checked with an empty-message probe: 50006 = allowed). Publish now posts the card to #industry-news; the draft in #industry-news-test turns into 'Published to #industry-news by X'. Drafts still come only to the test channel.

@@ -3,8 +3,8 @@
 //   Publish   - the news goes out (in the test channel the draft itself turns into the final post)
 //   More news - make one more draft now; the current draft stays
 //   Delete    - delete the draft; this news is never suggested again
-// TARGET_CHANNEL now = #industry-news-test. Go live: '1407047528725086208' (#industry-news).
-const TARGET_CHANNEL = '1578016567084716293';
+// TARGET_CHANNEL = where Publish posts: #industry-news (LIVE since 7 Dec 2026). Test mode was '1578016567084716293'.
+const TARGET_CHANNEL = '1407047528725086208';
 const j = $input.first().json;
 const eph = (text) => ({ type: 4, data: { flags: 64, content: text } });
 // Anti-spam: one news search at a time (30 s), however many times More news or /news is pressed.
